@@ -1,0 +1,11 @@
+node_modules
+.next
+.vercel
+out
+build
+.env*
+!.env.example
+public/uploads/*
+!public/uploads/.gitkeep
+.DS_Store
+*.log

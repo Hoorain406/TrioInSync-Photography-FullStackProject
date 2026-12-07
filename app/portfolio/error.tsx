@@ -1,0 +1,2 @@
+"use client";
+export default function PortfolioError({ reset }: { error: Error & { digest?: string }; reset: () => void }) { return <section className="page-section section-cream"><div className="manage-shell"><p className="eyebrow">A MOMENT PLEASE</p><h1>The portfolio could not load.</h1><p>Try again in a moment.</p><button className="button button-dark" onClick={() => reset()}>Retry</button></div></section>; }

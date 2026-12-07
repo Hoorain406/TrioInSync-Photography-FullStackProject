@@ -1,0 +1,1 @@
+export default function LoadingPortfolio() { return <section className="page-section section-cream"><div className="manage-shell"><p className="eyebrow">THE PORTFOLIO</p><h1>Loading photographs…</h1></div></section>; }

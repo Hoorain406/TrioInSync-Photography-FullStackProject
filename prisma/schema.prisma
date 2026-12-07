@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PHOTOGRAPHER
+  CLIENT
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(CLIENT)
+  createdAt    DateTime  @default(now())
+  photos       Photo[]   @relation("PhotoAuthor")
+  bookings     Booking[]
+  messages     ContactMessage[]
+  favorites    PhotoFavorite[]
+}
+
+model Photo {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String   @unique
+  title       String
+  category    String
+  location    String
+  year        String
+  description String
+  image       String
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  authorId    String?  @db.ObjectId
+  author      User?    @relation("PhotoAuthor", fields: [authorId], references: [id])
+  favoritedBy PhotoFavorite[]
+}
+
+model PhotoFavorite {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String @db.ObjectId
+  photoId String @db.ObjectId
+  user    User   @relation(fields: [userId], references: [id])
+  photo   Photo  @relation(fields: [photoId], references: [id])
+
+  @@unique([userId, photoId])
+}
+
+model Service {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String    @unique
+  description String
+  price       String
+  includes    String[]  @default([])
+  active      Boolean   @default(true)
+  bookings    Booking[]
+}
+
+model Booking {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String
+  preferredDate DateTime
+  details     String        @default("")
+  status      BookingStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  clientId    String        @db.ObjectId
+  client      User          @relation(fields: [clientId], references: [id])
+  serviceId   String        @db.ObjectId
+  service     Service       @relation(fields: [serviceId], references: [id])
+}
+
+model ContactMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+  clientId  String   @db.ObjectId
+  client    User     @relation(fields: [clientId], references: [id])
+}
